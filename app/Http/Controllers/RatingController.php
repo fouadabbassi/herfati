@@ -13,12 +13,18 @@ class RatingController extends Controller
         $rateableId = $request->input('rateable_id');
         $rateableType = $request->input('rateable_type');
 
-        $ratings = Rating::where('rateable_id', $rateableId)
-                         ->where('rateable_type', $rateableType)
-                         ->orderBy('created_at', 'desc')
-                         ->avg('rating');
+        $avg = Rating::where('rateable_id', $rateableId)
+                     ->where('rateable_type', $rateableType)
+                     ->avg('rating');
 
-        return response()->json($ratings);
+        $count = Rating::where('rateable_id', $rateableId)
+                       ->where('rateable_type', $rateableType)
+                       ->count();
+
+        return response()->json([
+            'average' => $avg !== null ? round($avg, 2) : 0,
+            'count' => $count,
+        ]);
     }
     /**
      * Display a listing of the resource.
@@ -44,9 +50,104 @@ class RatingController extends Controller
     public function store(StoreRatingRequest $request)
     {
         $validated = $request->validated();
+
+        // المستخدم الحالي هو من قيّم
+        $validated['rated_by'] = auth()->id();
+
+        // منع التقييم الذاتي
+        $rateableType = $validated['rateable_type'];
+        if ($rateableType === 'App\Models\User' && (int)$validated['rateable_id'] === auth()->id()) {
+            return response()->json(['message' => 'لا يمكنك تقييم نفسك'], 403);
+        }
+
         $rating = Rating::create($validated);
         return response()->json($rating, 201);
         //return redirect()->route('ratings.index')->with('success', 'Rating created successfully.');
+    }
+
+    /**
+     * عرض التقييمات (مع فلترة اختيارية).
+     */
+    public function index(Request $request)
+    {
+        $query = Rating::query();
+
+        if ($request->has('rateable_type') && $request->rateable_type) {
+            $query->where('rateable_type', $request->rateable_type);
+        }
+        if ($request->has('rateable_id') && $request->rateable_id) {
+            $query->where('rateable_id', $request->rateable_id);
+        }
+
+        $ratings = $query->with('rater')->orderBy('created_at', 'desc')->paginate(10);
+
+        return response()->json($ratings);
+    }
+
+    /**
+     * تقييمات مستخدم معين.
+     */
+    public function userRatings($userId)
+    {
+        $ratings = Rating::where('rateable_type', 'App\Models\User')
+            ->where('rateable_id', $userId)
+            ->with('rater')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        $average = Rating::where('rateable_type', 'App\Models\User')
+            ->where('rateable_id', $userId)
+            ->avg('rating');
+
+        return response()->json([
+            'average' => $average !== null ? round($average, 2) : 0,
+            'count' => $ratings->count(),
+            'ratings' => $ratings,
+        ]);
+    }
+
+    /**
+     * تقييمات شركة معينة.
+     */
+    public function companyRatings($companyId)
+    {
+        $ratings = Rating::where('rateable_type', 'App\Models\Company')
+            ->where('rateable_id', $companyId)
+            ->with('rater')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        $average = Rating::where('rateable_type', 'App\Models\Company')
+            ->where('rateable_id', $companyId)
+            ->avg('rating');
+
+        return response()->json([
+            'average' => $average !== null ? round($average, 2) : 0,
+            'count' => $ratings->count(),
+            'ratings' => $ratings,
+        ]);
+    }
+
+    /**
+     * تقييمات مجموعة معينة.
+     */
+    public function groupRatings($groupId)
+    {
+        $ratings = Rating::where('rateable_type', 'App\Models\Group')
+            ->where('rateable_id', $groupId)
+            ->with('rater')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        $average = Rating::where('rateable_type', 'App\Models\Group')
+            ->where('rateable_id', $groupId)
+            ->avg('rating');
+
+        return response()->json([
+            'average' => $average !== null ? round($average, 2) : 0,
+            'count' => $ratings->count(),
+            'ratings' => $ratings,
+        ]);
     }
 
     /**

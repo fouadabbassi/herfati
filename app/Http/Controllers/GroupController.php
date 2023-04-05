@@ -50,7 +50,18 @@ class GroupController extends Controller
 
     public function index(Request $request)
     {
-        $groups = Group::orderBy('created_at', 'desc')->paginate(8);
+        $query = Group::query();
+
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('field', 'like', "%{$search}%")
+                  ->orWhere('location', 'like', "%{$search}%");
+            });
+        }
+
+        $groups = $query->orderBy('created_at', 'desc')->paginate(8);
 
         return response()->json($groups);
     }
@@ -79,11 +90,20 @@ class GroupController extends Controller
     {
         $validated = $request->validated();
 
+        // المستخدم الحالي هو منشئ المجموعة
+        $validated['creator_id'] = auth()->id();
+
         if ($request->hasFile('group_image')) {
             $validated['group_image'] = $request->file('group_image')->store('group_images', 'public');
         }
 
         $group = Group::create($validated);
+
+        // إضافة المنشئ كعضو أول في المجموعة
+        GroupMember::firstOrCreate([
+            'group_id' => $group->id,
+            'user_id' => auth()->id(),
+        ], ['role' => 'owner']);
 
         return response()->json($group, 201);
         //return redirect()->route('groups.index')->with('success', 'Group created successfully.');
@@ -94,7 +114,7 @@ class GroupController extends Controller
      */
     public function show(Group $group)
     {
-        return response()->json($group);
+        return response()->json($group->load('creator', 'members'));
         //return view('groups.show', compact('group'));
     }
 
@@ -111,6 +131,11 @@ class GroupController extends Controller
      */
     public function update(StoreGroupRequest $request, Group $group)
     {
+        // المنشئ فقط يمكنه تعديل المجموعة
+        if ($group->creator_id !== auth()->id()) {
+            return response()->json(['message' => 'غير مصرح لك بتعديل هذه المجموعة'], 403);
+        }
+
         $validated = $request->validated();
 
         if ($request->hasFile('group_image')) {
@@ -131,6 +156,11 @@ class GroupController extends Controller
      */
     public function destroy(Group $group)
     {
+        // المنشئ فقط يمكنه حذف المجموعة
+        if ($group->creator_id !== auth()->id()) {
+            return response()->json(['message' => 'غير مصرح لك بحذف هذه المجموعة'], 403);
+        }
+
         if ($group->group_image) {
             Storage::disk('public')->delete($group->group_image);
         }
@@ -141,13 +171,19 @@ class GroupController extends Controller
         //return redirect()->route('groups.index')->with('success', 'Group deleted successfully.');
     }
     // إرسال دعوة لمستخدم للانضمام للمجموعة
-    public function inviteMember(StoreUserRequest $request, $groupId)
+    public function inviteMember(Request $request, $groupId)
     {
-        $validated = $request->validated();
+        // المنشئ فقط يمكنه دعوة الأعضاء
+        $group = Group::findOrFail($groupId);
+        if ($group->creator_id !== auth()->id()) {
+            return response()->json(['message' => 'غير مصرح لك بدعوة أعضاء لهذه المجموعة'], 403);
+        }
 
+        $validated = $request->validate([
+            'user_id' => 'required|exists:users,id',
+        ]);
 
-
-            Notification::create([
+        Notification::create([
             'user_id' => $validated['user_id'],
             'message' => "You have been invited to join the group with ID: $groupId",
             'type' => 'group_invitation'
@@ -157,19 +193,17 @@ class GroupController extends Controller
     }
 
     // قبول دعوة للانضمام للمجموعة
-    public function acceptInvite(StoreNotificationRequest $request, $groupId)
+    public function acceptInvite(Request $request, $groupId)
     {
-        $validated = $request->validated();
+        // المستخدم الحالي هو من ينضم للمجموعة
+        $validated = $request->validate([]);
 
-
-
-        GroupMember::create([
+        GroupMember::firstOrCreate([
             'group_id' => $groupId,
-            'user_id' => $validated['user_id'],
-            'role' => 'member'
-        ]);
+            'user_id' => auth()->id(),
+        ], ['role' => 'member']);
 
-        Notification::where('user_id', $validated['user_id'])
+        Notification::where('user_id', auth()->id())
             ->where('message', "You have been invited to join the group with ID: $groupId")
             ->update(['read_at' => now()]);
 

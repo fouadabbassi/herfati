@@ -11,9 +11,14 @@ class GroupMemberController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $groupMembers = GroupMember::all();
+        // عرض أعضاء مجموعة محددة فقط (ليست كل العضويات)
+        if ($request->has('group_id')) {
+            return $this->getGroupMembersByGroupId($request->group_id);
+        }
+
+        $groupMembers = GroupMember::where('user_id', auth()->id())->get();
         return response()->json($groupMembers);
         //return view('group_members.index', compact('groupMembers'));
     }
@@ -32,6 +37,15 @@ class GroupMemberController extends Controller
     public function store(StoreGroupMemberRequest $request)
     {
         $validated = $request->validated();
+        // العضو الحالي ينضم بنفسه
+        $validated['user_id'] = auth()->id();
+        // منع التكرار
+        $exists = GroupMember::where('group_id', $validated['group_id'])
+            ->where('user_id', $validated['user_id'])
+            ->exists();
+        if ($exists) {
+            return response()->json(['message' => 'أنت بالفعل عضو في هذه المجموعة'], 409);
+        }
         $groupMember = GroupMember::create($validated);
         return response()->json($groupMember, 201);
         //return redirect()->route('group_members.index')->with('success', 'Group Member created successfully.');
