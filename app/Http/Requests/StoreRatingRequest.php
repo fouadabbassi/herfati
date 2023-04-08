@@ -11,7 +11,7 @@ class StoreRatingRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -23,10 +23,9 @@ class StoreRatingRequest extends FormRequest
     {
         return [
             'rateable_id' => 'required|integer',
-            'rateable_type' => 'required|string|in:App\Models\user,App\Models\Company,App\Models\Group',
+            'rateable_type' => 'required|string|in:App\Models\User,App\Models\Company,App\Models\Group',
             'rating' => 'required|integer|min:1|max:5',
             'comment' => 'nullable|string',
-            'rated_by' => 'required|exists:users,id',
         ];
     }
 }
