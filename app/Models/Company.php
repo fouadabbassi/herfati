@@ -15,6 +15,11 @@ class Company extends Model
     ];
 
     // Relationships
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function freeJobs()
     {
         return $this->hasMany(FreeJob::class);
