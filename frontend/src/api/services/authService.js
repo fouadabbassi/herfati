@@ -1,4 +1,4 @@
-import Instance from "../axios";
+import Instance from "../axiosConfig";
 
 export const authService = {
     // ----------------------------------------------------
@@ -79,5 +79,13 @@ export const authService = {
     getUserById: async (id) => {
         const response = await Instance.get(`/users/${id}`);
         return response.data;
-    }
+    },
+
+    // ----------------------------------------------------
+    // 5. Dashboard Stats (إحصائيات لوحة التحكم)
+    // ----------------------------------------------------
+    getDashboardStats: async () => {
+        const response = await Instance.get("/dashboard/stats");
+        return response.data;
+    },
 };
