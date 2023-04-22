@@ -5,7 +5,7 @@ import Button from "./button";
 import InputComponent from "./input-form-login";
 import RememberMe from "./remember-me";
 import { useDispatch, useSelector } from "react-redux";
-import { loginUser, registerUser } from "../redux/userAction";
+import { loginUser, registerUser } from "../redux/authSlice";
 
 const SignUpEtLogin = ({ variant, forcedPath }) => {
     const dispatch = useDispatch();

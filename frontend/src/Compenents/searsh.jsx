@@ -1,15 +1,22 @@
 import { useState, useRef, useEffect } from "react";
-import MenuItem from "./menu-item"; 
+import MenuItem from "./menu-item";
 
-const Search = () => {
+const Search = ({ value, onChange, onSubmit, onSelectCity, location }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [selectedOption, setSelectedOption] = useState("maroc - settat");
-    const [searchInput, setSearchInput] = useState("");
+    const [internalSelectedOption, setInternalSelectedOption] = useState("maroc - settat");
+    const [internalSearchInput, setInternalSearchInput] = useState("");
     const searchRef = useRef(null);
 
+    // Controlled vs internal: use prop when provided, else internal state
+    const searchInput = value != null ? value : internalSearchInput;
+    const selectedOption = location != null ? location : internalSelectedOption;
+
     const handleSelect = (option) => {
-        setSelectedOption(option);
+        setInternalSelectedOption(option);
         setIsMenuOpen(false);
+        if (onSelectCity) {
+            onSelectCity(option);
+        }
     };
 
     const toggleMenu = () => {
@@ -17,7 +24,18 @@ const Search = () => {
     };
 
     const handleInputChange = (event) => {
-        setSearchInput(event.target.value);
+        const newValue = event.target.value;
+        if (onChange) {
+            onChange(newValue);
+        } else {
+            setInternalSearchInput(newValue);
+        }
+    };
+
+    const handleKeyDown = (event) => {
+        if (event.key === "Enter" && onSubmit) {
+            onSubmit(searchInput);
+        }
     };
 
     useEffect(() => {
@@ -33,16 +51,16 @@ const Search = () => {
     }, []);
 
     return (
-        <div 
+        <div
             ref={searchRef}
             className={`
-                relative w-full h-[50px] bg-white rounded-[5px] border border-[#e4e5e8] 
+                relative w-full h-[50px] bg-white rounded-[5px] border border-[#e4e5e8]
                 flex items-center px-6 box-border transition-shadow duration-200 z-40
                 hover:shadow-[0px_0px_10px_rgba(0,0,0,0.1)]
             `}
         >
-            <div 
-                onClick={toggleMenu} 
+            <div
+                onClick={toggleMenu}
                 className="flex flex-row items-center gap-3 cursor-pointer shrink-0 select-none"
             >
                 <div className="relative leading-5 font-medium whitespace-nowrap text-[#18191C]">
@@ -68,18 +86,18 @@ const Search = () => {
                     placeholder="Job title, keyword, company"
                     value={searchInput}
                     onChange={handleInputChange}
+                    onKeyDown={handleKeyDown}
                     className="w-full border-none outline-none text-base text-[#474c54] placeholder-gray-400 bg-transparent h-full"
                 />
             </div>
 
-            {/* --- القائمة المنسدلة --- */}
             {isMenuOpen && (
                 <div className="absolute top-full left-0 mt-2 w-full max-h-[300px] overflow-y-auto bg-white border border-[#e4e5e8] rounded-[5px] shadow-[0px_16px_40px_rgba(24,25,28,0.06)] z-50">
                     <div className="p-2 flex flex-wrap gap-1">
                         {[
-                            "Casablanca", "Rabat", "Marrakech", "Fes", "Tangier", 
-                            "Agadir", "Meknes", "Oujda", "Kenitra", "Tetouan", 
-                            "Safi", "Nador", "El Jadida", "Beni Mellal", 
+                            "Casablanca", "Rabat", "Marrakech", "Fes", "Tangier",
+                            "Agadir", "Meknes", "Oujda", "Kenitra", "Tetouan",
+                            "Safi", "Nador", "El Jadida", "Beni Mellal",
                             "Mohammedia", "Laayoune", "Dakhla", "Essaouira"
                         ].map((option, index) => (
                             <MenuItem
@@ -87,7 +105,12 @@ const Search = () => {
                                 text={option}
                                 onSelect={handleSelect}
                                 checked={selectedOption === option}
-                                setChecked={setSelectedOption} 
+                                setChecked={(val) => {
+                                    setInternalSelectedOption(val);
+                                    if (onSelectCity) {
+                                        onSelectCity(val);
+                                    }
+                                }}
                             />
                         ))}
                     </div>

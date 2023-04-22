@@ -1,5 +1,5 @@
 import { useDispatch } from "react-redux";
-import { logoutUser } from "../redux/userAction"; 
+import { logoutUser } from "../redux/authSlice"; 
 import { useNavigate } from "react-router-dom";
 
 const LogoutButton = () => {

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { MessageAlert } from "./message-alert"; 
+import { MessageAlert } from "./message-alert";
 import NotificationItem from "./notification-alert";
 
-const BellRinging = () => {
+const BellRinging = ({ unread = 0, onClick }) => {
   const [isNotificationsVisible, setIsNotificationsVisible] = useState(false);
   const [isMessagesVisible, setIsMessagesVisible] = useState(false);
   const [unreadNotifications] = useState(true);
@@ -11,6 +11,9 @@ const BellRinging = () => {
   const handleNotificationClick = () => {
     setIsNotificationsVisible(!isNotificationsVisible);
     setIsMessagesVisible(false);
+    if (onClick) {
+      onClick();
+    }
   };
 
   const handleMessagesClick = () => {
@@ -42,6 +45,13 @@ const BellRinging = () => {
             alt="Notifications"
             src={unreadNotifications ? "/property-1true.svg" : "/property-1false.svg"}
           />
+          {unread > 0 && (
+            <span
+              className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-[#ff4f4f] text-white text-[11px] font-semibold leading-none px-1"
+            >
+              {unread > 99 ? "99+" : unread}
+            </span>
+          )}
         </div>
 
         {isNotificationsVisible && (
