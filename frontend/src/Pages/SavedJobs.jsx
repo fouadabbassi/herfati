@@ -1,65 +1,96 @@
-import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import CardJob from "../Components/cards/card-job";
+import { getSavedJobs, unsaveJob } from "../redux/savedJobSlice";
+import CardJob from "../Compenents/card-job";
+import PageHeader from "../Compenents/PageHeader";
 
 const SavedJobs = () => {
-    const [savedJobs, setSavedJobs] = useState([]);
-    const allJobs = useSelector((state) => state.freeJob.jobs || []);
+    const dispatch = useDispatch();
+    const savedJobs = useSelector((state) => state.savedJob.savedJobs);
+    const loading = useSelector((state) => state.savedJob.loading);
 
     useEffect(() => {
-        // Get saved jobs from localStorage or API
-        const saved = JSON.parse(localStorage.getItem("savedJobs") || "[]");
-        if (saved.length > 0 && allJobs.length > 0) {
-            const jobs = allJobs.filter((job) => saved.includes(job.id));
-            setSavedJobs(jobs);
-        }
-    }, [allJobs]);
+        dispatch(getSavedJobs());
+    }, [dispatch]);
 
-    const handleRemove = (jobId) => {
-        const saved = JSON.parse(localStorage.getItem("savedJobs") || "[]");
-        const updated = saved.filter((id) => id !== jobId);
-        localStorage.setItem("savedJobs", JSON.stringify(updated));
-        setSavedJobs(savedJobs.filter((job) => job.id !== jobId));
+    const handleUnsave = (savedJob) => {
+        const job = savedJob.job || savedJob;
+        dispatch(unsaveJob({ savedJobId: savedJob.id, jobId: job.id }));
     };
 
     return (
-        <div className="w-full bg-white overflow-hidden text-left text-lg text-text-secondary font-sans">
-            <div className="w-full bg-[rgba(3,125,194,0.1)] flex flex-row items-center justify-between py-6 px-36 text-center text-text">
-                <div className="leading-7 font-medium">Saved Jobs</div>
-                <div className="flex flex-row items-start justify-start gap-2 text-left text-sm text-text-muted">
-                    <div className="leading-5">Home</div>
-                    <div className="leading-5">/</div>
-                    <div className="leading-5 text-text">Saved Jobs</div>
-                </div>
-            </div>
+        <div className="w-full bg-white overflow-hidden text-left text-lg text-[#5e6670] font-sans">
+            <PageHeader title="Saved Jobs" />
 
             <div className="my-12 mx-[12%] min-h-[600px]">
-                {savedJobs.length > 0 ? (
-                    <div className="flex flex-row flex-wrap items-center content-between justify-between gap-4">
-                        {savedJobs.map((job) => (
-                            <div key={job.id} className="relative">
-                                <CardJob jobObjet={job} />
-                                <button
-                                    onClick={() => handleRemove(job.id)}
-                                    className="absolute top-4 right-4 bg-red-500 text-white rounded-full w-8 h-8 flex items-center justify-center hover:bg-red-600 transition-colors z-10"
-                                    title="Remove from saved"
-                                >
-                                    ×
-                                </button>
-                            </div>
-                        ))}
+                {loading ? (
+                    <div className="text-center py-20">
+                        <div className="text-xl text-[#0a65cc]">Loading...</div>
+                    </div>
+                ) : savedJobs.length > 0 ? (
+                    <div
+                        style={{
+                            display: "flex",
+                            flexDirection: "row",
+                            flexWrap: "wrap",
+                            gap: "16px",
+                            justifyContent: "space-between",
+                        }}
+                    >
+                        {savedJobs.map((savedJob) => {
+                            const job = savedJob.job || savedJob;
+                            return (
+                                <div key={savedJob.id} style={{ position: "relative" }}>
+                                    <CardJob jobObjet={job} />
+                                    <button
+                                        onClick={() => handleUnsave(savedJob)}
+                                        style={{
+                                            position: "absolute",
+                                            top: "12px",
+                                            right: "12px",
+                                            width: "32px",
+                                            height: "32px",
+                                            borderRadius: "50%",
+                                            background: "#e74c3c",
+                                            color: "#fff",
+                                            border: "none",
+                                            fontSize: "18px",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                            cursor: "pointer",
+                                            zIndex: 10,
+                                            transition: "all 0.3s",
+                                        }}
+                                        onMouseEnter={(e) => (e.currentTarget.style.background = "#c0392b")}
+                                        onMouseLeave={(e) => (e.currentTarget.style.background = "#e74c3c")}
+                                        title="Remove from saved"
+                                    >
+                                        ×
+                                    </button>
+                                </div>
+                            );
+                        })}
                     </div>
                 ) : (
                     <div className="text-center py-20">
                         <div className="text-6xl mb-4">📋</div>
-                        <h2 className="text-2xl font-semibold text-text mb-2">No Saved Jobs</h2>
-                        <p className="text-text-muted mb-6">
+                        <h2 className="text-2xl font-semibold text-[#18191c] mb-2">No Saved Jobs</h2>
+                        <p className="text-[#767f8c] mb-6">
                             Start saving jobs you're interested in to view them here.
                         </p>
                         <Link
                             to="/freejobs"
-                            className="inline-block px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors"
+                            style={{
+                                padding: "12px 32px",
+                                background: "#0a65cc",
+                                color: "#fff",
+                                borderRadius: "4px",
+                                textDecoration: "none",
+                                fontSize: "16px",
+                                fontWeight: "600",
+                            }}
                         >
                             Browse Jobs
                         </Link>
@@ -71,4 +102,3 @@ const SavedJobs = () => {
 };
 
 export default SavedJobs;
-

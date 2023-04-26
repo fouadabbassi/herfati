@@ -1,27 +1,39 @@
-// src/pages/JobListPage.jsx
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { getUsers } from "../redux/userAction";
+import { getUsers } from "../redux/authSlice";
 import CardCandidat from "../Compenents/card-candidat";
+import PageHeader from "../Compenents/PageHeader";
 
 const EmployeurList = () => {
     const dispatch = useDispatch();
     const users = useSelector((state) => state.auth.users);
+    const loading = useSelector((state) => state.auth.loading);
+    const pagination = useSelector((state) => state.auth.pagination);
     const [page, setPage] = useState(1);
     const [arrNembre, setArrNumbers] = useState([]);
+
+    // Calculate total pages from backend meta
+    const totalPages = pagination?.last_page || 5;
+
     useEffect(() => {
-        if (page > 2) {
-            setArrNumbers([page - 2, page - 1, page, page + 1, page + 2]);
-        } else {
-            setArrNumbers([1, 2, 3, 4, 5]);
+        const start = Math.max(1, page - 2);
+        const end = Math.min(totalPages, start + 4);
+        const adjustedStart = Math.max(1, end - 4);
+        const pages = [];
+        for (let i = adjustedStart; i <= end; i++) {
+            pages.push(i);
         }
-    }, [page]);
+        setArrNumbers(pages);
+    }, [page, totalPages]);
+
     useEffect(() => {
         dispatch(getUsers(page));
     }, [page, dispatch]);
 
     const handleNextPage = () => {
-        setPage(page + 1);
+        if (page < totalPages) {
+            setPage(page + 1);
+        }
     };
 
     const handlePrevPage = () => {
@@ -31,133 +43,47 @@ const EmployeurList = () => {
     };
 
     return (
-        <div
-            style={{
-                width: "100%",
-                backgroundColor: "#fff",
-                overflow: "hidden",
-                textAlign: "left",
-                fontSize: "18px",
-                color: "#5e6670",
-                fontFamily: "Inter, sans-serif",
-            }}
-        >
-            <div
-                style={{
-                    width: "100%",
-                    backgroundColor: "rgba(3, 125, 194, 0.1)",
-                    display: "flex",
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    padding: "24px 144px",
-                    boxSizing: "border-box",
-                    textAlign: "center",
-                    color: "#18191c",
-                }}
-            >
-                <div style={{ lineHeight: "28px", fontWeight: "500" }}>
-                    Job List
+        <div className="w-full bg-white overflow-hidden text-left text-lg text-[#5e6670] font-sans">
+            <PageHeader title="Candidats" crumb="Candidats" />
+
+            {loading ? (
+                <div className="flex items-center justify-center py-20">
+                    <div className="text-xl text-[#0a65cc]">Loading...</div>
                 </div>
+            ) : (
                 <div
-                    style={{
-                        display: "flex",
-                        flexDirection: "row",
-                        alignItems: "flex-start",
-                        justifyContent: "flex-start",
-                        gap: "8px",
-                        textAlign: "left",
-                        fontSize: "14px",
-                        color: "#767f8c",
-                    }}
+                    className="mx-[12%] my-12 min-h-[400px] flex flex-row flex-wrap items-start content-between justify-between p-1 box-border text-[#18191c] gap-4"
                 >
-                    <div style={{ lineHeight: "20px" }}>Home</div>
-                    <div style={{ lineHeight: "20px" }}>/</div>
-                    <div
-                        style={{
-                            lineHeight: "20px",
-                            color: "#18191c",
-                        }}
-                    >
-                        Find Job
-                    </div>
+                    {(users || []).map((userObjet) => (
+                        <CardCandidat key={userObjet.id} userObjet={userObjet} />
+                    ))}
+                    {(!users || users.length === 0) && (
+                        <div className="w-full text-center py-20 text-[#767f8c]">
+                            No candidates found.
+                        </div>
+                    )}
                 </div>
-            </div>
+            )}
 
-            <div
-                style={{
-                    margin: "48px 12%",
-                    height: "1004px",
-                    display: "flex",
-                    flexDirection: "row",
-                    flexWrap: "wrap",
-                    alignItems: "center",
-                    alignContent: "space-between",
-                    justifyContent: "space-between",
-                    padding: "4px",
-                    boxSizing: "border-box",
-                    color: "#18191c",
-                }}
-            >
-                {users.map((userObjet) => (
-                    <CardCandidat key={userObjet.id} userObjet={userObjet} />
-                ))}
-            </div>
-
-            <div
-                style={{
-                    width: "auto",
-                    display: "flex",
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "16px",
-                    textAlign: "center",
-                    fontSize: "14px",
-                    marginBottom: "48px",
-                }}
-            >
+            <div className="w-auto flex flex-row items-center justify-center gap-4 text-sm mb-12">
                 <div
                     onClick={handlePrevPage}
-                    style={{
-                        borderRadius: "84px",
-                        backgroundColor: "#ecf9ea",
-                        display: "flex",
-                        flexDirection: "row",
-                        alignItems: "flex-start",
-                        justifyContent: "flex-start",
-                        padding: "12px",
-                        cursor: "pointer",
-                    }}
+                    className="rounded-full bg-[#ecf9ea] flex items-center p-3 cursor-pointer hover:bg-[#d4f2ce] transition-colors"
                 >
                     <img
-                        style={{
-                            width: "24px",
-                            height: "24px",
-                            overflow: "hidden",
-                            flexShrink: "0",
-                        }}
+                        className="w-6 h-6 overflow-hidden shrink-0"
                         alt="Previous"
                         src="/arrow-back.svg"
                     />
                 </div>
 
-                {arrNembre.map((nember, index) => (
+                {arrNembre.map((nember) => (
                     <div
-                        key={index}
+                        key={nember}
+                        onClick={() => setPage(nember)}
+                        className="w-12 h-12 rounded-full font-medium flex items-center justify-center cursor-pointer transition-all"
                         style={{
-                            width: "48px",
-                            position: "relative",
-                            borderRadius: "50px",
-                            height: "48px",
-                            lineHeight: "20px",
-                            fontWeight: "500",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            cursor: "pointer",
-                            backgroundColor:
-                                page === nember ? "#0a65cc" : "#fff",
+                            backgroundColor: page === nember ? "#0a65cc" : "#fff",
                             color: page === nember ? "#fff" : "#000",
                             border: page === nember ? "none" : "1px solid #ddd",
                         }}
@@ -165,26 +91,13 @@ const EmployeurList = () => {
                         {nember}
                     </div>
                 ))}
+
                 <div
                     onClick={handleNextPage}
-                    style={{
-                        borderRadius: "84px",
-                        backgroundColor: "#ecf9ea",
-                        display: "flex",
-                        flexDirection: "row",
-                        alignItems: "flex-start",
-                        justifyContent: "flex-start",
-                        padding: "12px",
-                        cursor: "pointer",
-                    }}
+                    className="rounded-full bg-[#ecf9ea] flex items-center p-3 cursor-pointer hover:bg-[#d4f2ce] transition-colors"
                 >
                     <img
-                        style={{
-                            width: "24px",
-                            height: "24px",
-                            overflow: "hidden",
-                            flexShrink: "0",
-                        }}
+                        className="w-6 h-6 overflow-hidden shrink-0"
                         alt="Next"
                         src="/arrow-forward2.svg"
                     />
