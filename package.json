@@ -1,0 +1,10 @@
+{
+    "name": "herfati-root-proxy",
+    "version": "1.0.0",
+    "description": "Proxy scripts to frontend directory",
+    "scripts": {
+        "dev": "cd frontend && npm run dev",
+        "build": "cd frontend && npm run build",
+        "install-frontend": "cd frontend && npm install"
+    }
+}
