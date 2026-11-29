@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Message;
-use App\Models\Notification;
 use Illuminate\Http\Request;
 use App\Http\Requests\StoreMessageRequest;
 use Illuminate\Support\Facades\DB;
@@ -13,23 +12,12 @@ class MessageController extends Controller
     public function index()
     {
         $userId = auth()->id();
-
-        // الحصول على المحادثات: نظير المحادثة هو المستخدم الآخر (وليس receiver_id فقط)
         $conversations = DB::table('messages')
-            ->select('peer_id', 'message', 'read_at',
+            ->select('receiver_id', 'message', 'read_at',
                      DB::raw('MAX(created_at) as last_message_time'))
-            ->from(function ($query) use ($userId) {
-                $query->select(
-                    'id',
-                    DB::raw('IF(sender_id = ' . $userId . ', receiver_id, sender_id) as peer_id'),
-                    'message',
-                    'read_at',
-                    'created_at'
-                )->from('messages')
-                    ->where('sender_id', $userId)
-                    ->orWhere('receiver_id', $userId);
-            })
-            ->groupBy('peer_id')
+            ->where('sender_id', $userId)
+            ->orWhere('receiver_id', $userId)
+            ->groupBy('receiver_id')
             ->orderBy('last_message_time', 'desc')
             ->paginate(10);
 
@@ -48,12 +36,6 @@ class MessageController extends Controller
             })
             ->orderBy('created_at', 'desc')
             ->paginate(10);
-
-        // تحديد الرسائل الواردة كمقروءة
-        Message::where('sender_id', $userId)
-            ->where('receiver_id', $authUserId)
-            ->whereNull('read_at')
-            ->update(['read_at' => now()]);
 
         return response()->json($messages);
     }
@@ -81,17 +63,7 @@ class MessageController extends Controller
     public function store(StoreMessageRequest $request)
     {
         $validated = $request->validated();
-        // المرسل هو المستخدم الحالي
-        $validated['sender_id'] = auth()->id();
         $message = Message::create($validated);
-
-        // إشعار المستلم برسالة جديدة
-        Notification::create([
-            'user_id' => $validated['receiver_id'],
-            'message' => 'You have a new message',
-            'type' => 'info',
-        ]);
-
         return response()->json($message, 201);
         //return redirect()->route('messages.index')->with('success', 'Message sent successfully.');
     }

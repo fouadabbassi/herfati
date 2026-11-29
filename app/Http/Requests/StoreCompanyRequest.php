@@ -11,7 +11,7 @@ class StoreCompanyRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return false;
     }
 
     /**
@@ -24,7 +24,8 @@ class StoreCompanyRequest extends FormRequest
         return [
             'name' => 'required|string|max:255',
             'description' => 'required|string',
-            'company_image' => 'nullable|mimes:png,jpg,jpeg,webp|image|max:2048',
+            'user_id'=> 'required|exists:users,id',
+            'company_image' => 'nullable|mimes:png,jpg,jpeg,svg|image|max:2048',
             'industry' => 'required|string|max:255',
             'location' => 'required|string|max:255',
             'website' => 'nullable|url',

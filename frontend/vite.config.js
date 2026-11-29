@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
       host: '127.0.0.1', // هذا يجبره على استخدام IP
       port: 3000,
       proxy: {
-        '/api': {
+        '/api': { 
           target: env.VITE_BACKEND_URL,
           changeOrigin: true,
           secure: false,
@@ -26,5 +26,12 @@ export default defineConfig(({ mode }) => {
       },
     },
     plugins: [react()],
+    optimizeDeps: {
+      esbuildOptions: {
+        loader: {
+          '.js': 'jsx',
+        },
+      },
+    },
   };
 });

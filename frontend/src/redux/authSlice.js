@@ -65,12 +65,6 @@ export const getUserById = createAsyncThunk("auth/getUserById", async (id, { rej
     catch (err) { return rejectWithValue(err.response?.data); }
 });
 
-// 11. Dashboard Stats
-export const getDashboardStats = createAsyncThunk("auth/getDashboardStats", async (_, { rejectWithValue }) => {
-    try { return await authService.getDashboardStats(); } 
-    catch (err) { return rejectWithValue(err.response?.data); }
-});
-
 // =========================================================
 // Initial State
 // =========================================================
@@ -85,9 +79,6 @@ const initialState = {
     users: [],              // قائمة المستخدمين (للبحث)
     selectedUser: null,     // تفاصيل مستخدم محدد (عند زيارة بروفايل شخص آخر)
     pagination: {},         // للتقسيم الصفحات
-    
-    // إحصائيات لوحة التحكم
-    dashboardStats: null,
     
     // حالات النظام
     loading: false,         // مؤشر التحميل العام
@@ -194,15 +185,6 @@ const authSlice = createSlice({
             .addCase(getUserById.fulfilled, (state, action) => {
                 state.loading = false;
                 state.selectedUser = action.payload.data || action.payload;
-            })
-
-            // --- 11. Dashboard Stats ---
-            .addCase(getDashboardStats.pending, (state) => {
-                state.loading = true;
-            })
-            .addCase(getDashboardStats.fulfilled, (state, action) => {
-                state.loading = false;
-                state.dashboardStats = action.payload;
             })
 
             // --- Shared Loading & Error Handling ---

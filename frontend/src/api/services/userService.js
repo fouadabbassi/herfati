@@ -35,7 +35,7 @@ export const getProfile = async () => {
 
 export const updateProfile = async (userId, userData) => {
     try {
-        const response = await Instance.put(`/user/${userId}`, userData);
+        const response = await Instance.put(`/api/user/${userId}`, userData);
         return response.data;
     } catch (error) {
         throw error.response.data;
@@ -44,7 +44,7 @@ export const updateProfile = async (userId, userData) => {
 
 export const fetchUsers = async (page) => {
     try {
-        const response = await Instance.get(`/users/?page=${page}`);
+        const response = await Instance.get(`/api/users/?page=${page}`);
         return response.data;
     } catch (error) {
         throw error.response.data;
@@ -53,7 +53,7 @@ export const fetchUsers = async (page) => {
 
 export const fetchUserById = async (id) => {
     try {
-        const response = await Instance.get(`/users/${id}`);
+        const response = await Instance.get(`/api/users/${id}`);
         return response.data;
     } catch (error) {
         throw error.response.data;
@@ -62,7 +62,7 @@ export const fetchUserById = async (id) => {
 
 export const fetchUserContent = async (id) => {
     try {
-        const response = await Instance.get(`/users/${id}/content`);
+        const response = await Instance.get(`/api/users/${id}/content`);
         return response.data;
     } catch (error) {
         throw error.response.data;

@@ -11,7 +11,7 @@ class StoreGroupMemberRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return false;
     }
 
     /**
@@ -23,7 +23,7 @@ class StoreGroupMemberRequest extends FormRequest
     {
         return [
             'group_id' => 'required|exists:groups,id',
-            'user_id' => 'nullable|exists:users,id',
+            'user_id' => 'required|exists:users,id',
             'role' => 'nullable|string',
         ];
     }

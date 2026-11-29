@@ -13,12 +13,8 @@ const CardJob = ({ jobObjet }) => {
         title,
         salary,
         location,
-        user,
-        user_id,
+        user_id = { name: "Not specified" },
     } = jobObjet;
-
-    // الباكند يُرجع user كـ relation، ندعم الشكل القديم user_id أيضاً
-    const authorName = user?.name || user_id?.name || "Not specified";
 
     const handleMouseEnter = () => setIsHovered(true);
     const handleMouseLeave = () => setIsHovered(false);
@@ -172,7 +168,7 @@ const CardJob = ({ jobObjet }) => {
                             lineHeight: isHovered ? "25.47px" : "24px",
                         }}
                     >
-                        {authorName}
+                        {user_id.name}
                     </div>
                     <div
                         style={{

@@ -11,7 +11,7 @@ class StoreFreeJobRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return false;
     }
 
     /**
@@ -24,7 +24,8 @@ class StoreFreeJobRequest extends FormRequest
         return [
             'title' => 'required|string|max:255',
             'description' => 'required|string',
-            'job_image' => 'nullable|mimes:png,jpg,jpeg,webp|image|max:2048',
+            'user_id' => 'required|exists:users,id',
+            'job_image' => 'nullable|mimes:png,jpg,jpeg,svg|image|max:2048',
             'location' => 'required|string|max:255',
             'salary' => 'required|numeric|min:0',
             'employment_type' => 'required|string|in:full-time,part-time,contract',

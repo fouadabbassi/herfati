@@ -41,26 +41,6 @@ class NotificationController extends Controller
 
         return response()->json($notification);
     }
-
-    // عدد التنبيهات غير المقروءة
-    public function unreadCount()
-    {
-        $count = Notification::where('user_id', auth()->id())
-            ->whereNull('read_at')
-            ->count();
-
-        return response()->json(['unread_count' => $count]);
-    }
-
-    // تحديد كل التنبيهات كمقروءة
-    public function markAllAsRead()
-    {
-        Notification::where('user_id', auth()->id())
-            ->whereNull('read_at')
-            ->update(['read_at' => now()]);
-
-        return response()->json(['message' => 'All notifications marked as read']);
-    }
     /**
      * Display a listing of the resource.
      */

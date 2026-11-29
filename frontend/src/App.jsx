@@ -1,18 +1,20 @@
 import './App.css'
 import { RouterProvider } from "react-router-dom";
 import { router } from "./router/index.jsx";
-import { useDispatch } from 'react-redux';
-import { profileUser } from './redux/authSlice.js';
+import { useDispatch, useSelector } from 'react-redux';
+import { profileUser } from './redux/userAction.js';
 import { useEffect, useState } from 'react';
 function App() {
 const dispatch = useDispatch();
   
   const [isInitializing, setIsInitializing] = useState(true);
-
+const isAuthenticated = useSelector((state) => state.auth.isLoggedIn) ;
+    
   useEffect(() => {
     const restoreSession = async () => {
       try {
-        await dispatch(profileUser()); 
+        dispatch(profileUser()); 
+        console.log(isAuthenticated);
       } catch (error) {
         console.log("No active session found");
       } finally {
@@ -21,7 +23,7 @@ const dispatch = useDispatch();
     };
 
     restoreSession();
-  }, [dispatch]);
+  }, [dispatch,isAuthenticated]);
 
   if (isInitializing) {
     return (

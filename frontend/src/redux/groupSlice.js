@@ -69,9 +69,9 @@ export const deleteGroupAction = createAsyncThunk(
 // 6. Invite Member
 export const inviteMemberAction = createAsyncThunk(
     "group/invite",
-    async ({ groupId, user_id }, { rejectWithValue }) => {
+    async ({ groupId, email }, { rejectWithValue }) => {
         try {
-            return await groupService.inviteMember(groupId, user_id);
+            return await groupService.inviteMember(groupId, email);
         } catch (err) {
             return rejectWithValue(err.response?.data);
         }
@@ -84,18 +84,6 @@ export const acceptInviteAction = createAsyncThunk(
     async (groupId, { rejectWithValue }) => {
         try {
             return await groupService.acceptInvite(groupId);
-        } catch (err) {
-            return rejectWithValue(err.response?.data);
-        }
-    }
-);
-
-// 7b. Join Group (POST /group-members with group_id)
-export const joinGroupAction = createAsyncThunk(
-    "group/join",
-    async (groupId, { rejectWithValue }) => {
-        try {
-            return await groupService.joinGroup(groupId);
         } catch (err) {
             return rejectWithValue(err.response?.data);
         }
@@ -150,7 +138,6 @@ const initialState = {
     // البيانات المرتبطة بالمجموعة الحالية
     groupMembers: [],       // قائمة الأعضاء
     groupRatings: [],       // قائمة التقييمات
-    averageRating: null,    // متوسط التقييم
     
     pagination: {},
     
@@ -276,33 +263,9 @@ const groupSlice = createSlice({
             })
 
             // --- Accept Invite ---
-            .addCase(acceptInviteAction.pending, (state) => {
-                state.loading = true;
-                state.error = null;
-            })
             .addCase(acceptInviteAction.fulfilled, (state) => {
-                state.loading = false;
                 state.successMessage = "You have successfully joined the group!";
-            })
-            .addCase(acceptInviteAction.rejected, (state, action) => {
-                state.loading = false;
-                state.error = action.payload?.message || "Failed to join group";
-            })
-
-            // --- Join Group (POST /group-members) ---
-            .addCase(joinGroupAction.pending, (state) => {
-                state.loading = true;
-                state.error = null;
-            })
-            .addCase(joinGroupAction.fulfilled, (state, action) => {
-                state.loading = false;
-                state.successMessage = "You have successfully joined the group!";
-                // Refresh members after joining
-                state.groupMembers = action.payload.data || action.payload;
-            })
-            .addCase(joinGroupAction.rejected, (state, action) => {
-                state.loading = false;
-                state.error = action.payload?.message || "Failed to join group";
+                // يمكن تحديث قائمة المجموعات هنا
             })
 
             // --- Get Members ---
@@ -324,24 +287,8 @@ const groupSlice = createSlice({
             })
 
             // --- Get Ratings ---
-            .addCase(getGroupRatings.pending, (state) => {
-                state.error = null;
-            })
             .addCase(getGroupRatings.fulfilled, (state, action) => {
                 state.groupRatings = action.payload.data || action.payload;
-                // Store average from the /ratings/average endpoint
-                const average = Array.isArray(action.payload?.data)
-                    ? action.payload.data
-                    : action.payload;
-                state.averageRating =
-                    typeof average?.average === "number"
-                        ? average.average
-                        : typeof action.payload?.average === "number"
-                        ? action.payload.average
-                        : null;
-            })
-            .addCase(getGroupRatings.rejected, (state, action) => {
-                state.error = action.payload?.message || "Failed to fetch ratings";
             });
     },
 });

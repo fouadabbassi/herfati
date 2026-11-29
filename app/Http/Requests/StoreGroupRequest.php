@@ -11,7 +11,7 @@ class StoreGroupRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return false;
     }
 
     /**
@@ -24,7 +24,8 @@ class StoreGroupRequest extends FormRequest
         return [
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'group_image' => 'nullable|mimes:png,jpg,jpeg,webp|image|max:2048',
+            'creator_id' => 'required|exists:users,id',
+            'group_image' => 'nullable|mimes:png,jpg,jpeg,svg|image|max:2048',
             'location' => 'required|string|max:255',
             'field' => 'required|string|max:255',
             'requirements' => 'nullable|string',

@@ -1,21 +1,10 @@
 import { useCallback } from "react";
-import { Link } from "react-router-dom";
 import PropTypes from "prop-types";
 
-const CardCompanie = ({ className = "", companieObjet, to }) => {
-  const {
-    name = "Company Name",
-    description = "",
-    address = "",
-    image = "/ellipse-800@2x.png",
-  } = companieObjet || {};
-
-  const handleCardClick = useCallback(() => {
-    // click handled by parent via to prop / Link
+const CardCompanie = ({ className = "" }) => {
+  const onProperty1hoverContainerClick = useCallback(() => {
+    // Please sync "Companies Detail" to the project
   }, []);
-
-  const DetailButton = to ? Link : "div";
-  const detailProps = to ? { to, style: { textDecoration: "none", color: "inherit" } } : {};
 
   return (
     <div
@@ -104,7 +93,7 @@ const CardCompanie = ({ className = "", companieObjet, to }) => {
                     fontWeight: "500",
                   }}
                 >
-                  {name}
+                  Company Name
                 </div>
               </div>
               <div
@@ -181,7 +170,7 @@ const CardCompanie = ({ className = "", companieObjet, to }) => {
                       lineHeight: "20px",
                     }}
                   >
-                    {address}
+                    settat , el khier
                   </div>
                 </div>
               </div>
@@ -195,7 +184,7 @@ const CardCompanie = ({ className = "", companieObjet, to }) => {
                 objectFit: "cover",
               }}
               alt=""
-              src={image}
+              src="/ellipse-800@2x.png"
             />
           </div>
           <div
@@ -209,7 +198,7 @@ const CardCompanie = ({ className = "", companieObjet, to }) => {
               height: "72px",
               flexShrink: "0",
             }}
-          >{description}</div>
+          >{`description aboit company smaltravail en void with HTML, JavaScript, CSS, PHP, Symphony and/or Laravel `}</div>
         </div>
         <div
           style={{
@@ -289,7 +278,7 @@ const CardCompanie = ({ className = "", companieObjet, to }) => {
           cursor: "pointer",
           fontSize: "18.7px",
         }}
-        onClick={handleCardClick}
+        onClick={onProperty1hoverContainerClick}
       >
         <div
           style={{
@@ -341,7 +330,7 @@ const CardCompanie = ({ className = "", companieObjet, to }) => {
                     fontWeight: "500",
                   }}
                 >
-                  {name}
+                  Company Name
                 </div>
               </div>
               <div
@@ -418,7 +407,7 @@ const CardCompanie = ({ className = "", companieObjet, to }) => {
                       lineHeight: "20.8px",
                     }}
                   >
-                    {address}
+                    settat , el khier
                   </div>
                 </div>
               </div>
@@ -432,7 +421,7 @@ const CardCompanie = ({ className = "", companieObjet, to }) => {
                 objectFit: "cover",
               }}
               alt=""
-              src={image}
+              src="/ellipse-800@2x.png"
             />
           </div>
           <div
@@ -446,7 +435,7 @@ const CardCompanie = ({ className = "", companieObjet, to }) => {
               height: "74.9px",
               flexShrink: "0",
             }}
-          >{description}</div>
+          >{`description aboit company smaltravail en void with HTML, JavaScript, CSS, PHP, Symphony and/or Laravel `}</div>
         </div>
         <div
           style={{
@@ -459,8 +448,7 @@ const CardCompanie = ({ className = "", companieObjet, to }) => {
             color: "#0a65cc",
           }}
         >
-          <DetailButton
-            {...detailProps}
+          <div
             style={{
               borderRadius: "3px",
               border: "1px solid #cee0f5",
@@ -469,8 +457,6 @@ const CardCompanie = ({ className = "", companieObjet, to }) => {
               alignItems: "center",
               justifyContent: "flex-start",
               padding: "12px 24px",
-              textDecoration: "none",
-              color: "inherit",
             }}
           >
             <div
@@ -483,7 +469,7 @@ const CardCompanie = ({ className = "", companieObjet, to }) => {
             >
               show details
             </div>
-          </DetailButton>
+          </div>
           <div
             style={{
               borderRadius: "84px",
@@ -515,13 +501,6 @@ const CardCompanie = ({ className = "", companieObjet, to }) => {
 
 CardCompanie.propTypes = {
   className: PropTypes.string,
-  companieObjet: PropTypes.shape({
-    name: PropTypes.string,
-    description: PropTypes.string,
-    address: PropTypes.string,
-    image: PropTypes.string,
-  }),
-  to: PropTypes.string,
 };
 
 export default CardCompanie;

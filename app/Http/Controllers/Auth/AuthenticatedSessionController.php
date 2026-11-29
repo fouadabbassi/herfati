@@ -13,28 +13,25 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(LoginRequest $request): \Illuminate\Http\JsonResponse
+    public function store(LoginRequest $request): Response
     {
         $request->authenticate();
 
-        // No session persistence in bearer-token mode; session calls are no-ops here.
-        $user = $request->user();
-        $token = $user->createToken('auth-token')->plainTextToken;
+        $request->session()->regenerate();
 
-        return response()->json([
-            'token' => $token,
-            'user' => $user,
-        ]);
+        return response()->noContent();
     }
 
     /**
      * Destroy an authenticated session.
-     * In Sanctum bearer-token mode, the client discards its token;
-     * we optionally revoke the current token server-side.
      */
     public function destroy(Request $request): Response
     {
-        $request->user()->currentAccessToken()?->delete();
+        Auth::guard('web')->logout();
+
+        $request->session()->invalidate();
+
+        $request->session()->regenerateToken();
 
         return response()->noContent();
     }

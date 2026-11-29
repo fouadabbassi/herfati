@@ -1,34 +1,10 @@
 import { useCallback } from "react";
-import { Link } from "react-router-dom";
 import PropTypes from "prop-types";
 
-const AVATAR_SOURCES = [
-  "/ellipse-800@2x.png",
-  "/ellipse-801@2x.png",
-  "/ellipse-802@2x.png",
-  "/ellipse-803@2x.png",
-  "/ellipse-804@2x.png",
-];
-
-const CardTeam = ({ className = "", teamObjet, to }) => {
-  const {
-    id,
-    name = "Groupe Name",
-    description = "",
-    location = "",
-    members_count = 5,
-  } = teamObjet || {};
-
-  const avatarCount = Math.min(Math.max(members_count, 1), 5);
-
-  const handleCardClick = useCallback(() => {
-    // click handled by parent via to prop / Link
+const CardTeam = ({ className = "" }) => {
+  const onProperty1Variant2ContainerClick = useCallback(() => {
+    // Please sync "Team Detail" to the project
   }, []);
-
-  const DetailButton = to ? Link : "div";
-  const detailProps = to
-    ? { to: `/teams/${id || ""}`, style: { textDecoration: "none", color: "inherit" } }
-    : {};
 
   return (
     <div
@@ -51,7 +27,6 @@ const CardTeam = ({ className = "", teamObjet, to }) => {
       }}
       className={className}
     >
-      {/* REST card */}
       <div
         style={{
           width: "559px",
@@ -98,22 +73,71 @@ const CardTeam = ({ className = "", teamObjet, to }) => {
                 justifyContent: "space-between",
               }}
             >
-              {AVATAR_SOURCES.slice(0, avatarCount).map((src, i) => (
-                <img
-                  key={i}
-                  style={{
-                    width: "74px",
-                    position: "relative",
-                    borderRadius: "10px",
-                    height: "74px",
-                    overflow: "hidden",
-                    flexShrink: "0",
-                    objectFit: "cover",
-                  }}
-                  alt=""
-                  src={src}
-                />
-              ))}
+              <img
+                style={{
+                  width: "74px",
+                  position: "relative",
+                  borderRadius: "10px",
+                  height: "74px",
+                  overflow: "hidden",
+                  flexShrink: "0",
+                  objectFit: "cover",
+                }}
+                alt=""
+                src="/ellipse-800@2x.png"
+              />
+              <img
+                style={{
+                  width: "74px",
+                  position: "relative",
+                  borderRadius: "10px",
+                  height: "74px",
+                  overflow: "hidden",
+                  flexShrink: "0",
+                  objectFit: "cover",
+                }}
+                alt=""
+                src="/ellipse-801@2x.png"
+              />
+              <img
+                style={{
+                  width: "74px",
+                  position: "relative",
+                  borderRadius: "10px",
+                  height: "74px",
+                  overflow: "hidden",
+                  flexShrink: "0",
+                  objectFit: "cover",
+                }}
+                alt=""
+                src="/ellipse-802@2x.png"
+              />
+              <img
+                style={{
+                  width: "74px",
+                  position: "relative",
+                  borderRadius: "10px",
+                  height: "74px",
+                  overflow: "hidden",
+                  flexShrink: "0",
+                  objectFit: "cover",
+                }}
+                alt=""
+                src="/ellipse-803@2x.png"
+              />
+              <img
+                style={{
+                  width: "74px",
+                  position: "relative",
+                  borderRadius: "10px",
+                  height: "74px",
+                  overflow: "hidden",
+                  flexShrink: "0",
+                  objectFit: "cover",
+                }}
+                alt=""
+                src="/ellipse-800@2x.png"
+              />
             </div>
             <div
               style={{
@@ -169,7 +193,7 @@ const CardTeam = ({ className = "", teamObjet, to }) => {
                   fontWeight: "500",
                 }}
               >
-                {name}
+                Groupe Name
               </div>
               <img
                 style={{
@@ -257,7 +281,7 @@ const CardTeam = ({ className = "", teamObjet, to }) => {
                     lineHeight: "20px",
                   }}
                 >
-                  {location}
+                  settat , el khier
                 </div>
               </div>
             </div>
@@ -272,11 +296,9 @@ const CardTeam = ({ className = "", teamObjet, to }) => {
               height: "72px",
               flexShrink: "0",
             }}
-          >{description}</div>
+          >{`description aboit Group smaltravail en void with HTML, JavaScript, CSS, PHP, Symphony and/or Laravel `}</div>
         </div>
       </div>
-
-      {/* HOVER card */}
       <div
         style={{
           width: "561px",
@@ -293,7 +315,7 @@ const CardTeam = ({ className = "", teamObjet, to }) => {
           padding: "24px",
           cursor: "pointer",
         }}
-        onClick={handleCardClick}
+        onClick={onProperty1Variant2ContainerClick}
       >
         <div
           style={{
@@ -326,22 +348,71 @@ const CardTeam = ({ className = "", teamObjet, to }) => {
                 justifyContent: "space-between",
               }}
             >
-              {AVATAR_SOURCES.slice(0, avatarCount).map((src, i) => (
-                <img
-                  key={i}
-                  style={{
-                    width: "77px",
-                    position: "relative",
-                    borderRadius: "10.4px",
-                    height: "77px",
-                    overflow: "hidden",
-                    flexShrink: "0",
-                    objectFit: "cover",
-                  }}
-                  alt=""
-                  src={src}
-                />
-              ))}
+              <img
+                style={{
+                  width: "77px",
+                  position: "relative",
+                  borderRadius: "10.4px",
+                  height: "77px",
+                  overflow: "hidden",
+                  flexShrink: "0",
+                  objectFit: "cover",
+                }}
+                alt=""
+                src="/ellipse-800@2x.png"
+              />
+              <img
+                style={{
+                  width: "77px",
+                  position: "relative",
+                  borderRadius: "10.4px",
+                  height: "77px",
+                  overflow: "hidden",
+                  flexShrink: "0",
+                  objectFit: "cover",
+                }}
+                alt=""
+                src="/ellipse-801@2x.png"
+              />
+              <img
+                style={{
+                  width: "77px",
+                  position: "relative",
+                  borderRadius: "10.4px",
+                  height: "77px",
+                  overflow: "hidden",
+                  flexShrink: "0",
+                  objectFit: "cover",
+                }}
+                alt=""
+                src="/ellipse-802@2x.png"
+              />
+              <img
+                style={{
+                  width: "77px",
+                  position: "relative",
+                  borderRadius: "10.4px",
+                  height: "77px",
+                  overflow: "hidden",
+                  flexShrink: "0",
+                  objectFit: "cover",
+                }}
+                alt=""
+                src="/ellipse-803@2x.png"
+              />
+              <img
+                style={{
+                  width: "77px",
+                  position: "relative",
+                  borderRadius: "10.4px",
+                  height: "77px",
+                  overflow: "hidden",
+                  flexShrink: "0",
+                  objectFit: "cover",
+                }}
+                alt=""
+                src="/ellipse-804@2x.png"
+              />
             </div>
             <div
               style={{
@@ -397,7 +468,7 @@ const CardTeam = ({ className = "", teamObjet, to }) => {
                   fontWeight: "500",
                 }}
               >
-                {name}
+                Groupe Name
               </div>
               <img
                 style={{
@@ -485,7 +556,7 @@ const CardTeam = ({ className = "", teamObjet, to }) => {
                     lineHeight: "20.8px",
                   }}
                 >
-                  {location}
+                  settat , el khier
                 </div>
               </div>
             </div>
@@ -501,7 +572,7 @@ const CardTeam = ({ className = "", teamObjet, to }) => {
               height: "74.9px",
               flexShrink: "0",
             }}
-          >{description}</div>
+          >{`description aboit Group smaltravail en void with HTML, JavaScript, CSS, PHP, Symphony and/or Laravel `}</div>
         </div>
       </div>
     </div>
@@ -510,14 +581,6 @@ const CardTeam = ({ className = "", teamObjet, to }) => {
 
 CardTeam.propTypes = {
   className: PropTypes.string,
-  teamObjet: PropTypes.shape({
-    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    name: PropTypes.string,
-    description: PropTypes.string,
-    location: PropTypes.string,
-    members_count: PropTypes.number,
-  }),
-  to: PropTypes.string,
 };
 
 export default CardTeam;
