@@ -1,230 +1,158 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { getDashboardStats } from "../redux/authSlice";
 import { Link } from "react-router-dom";
+import { getDashboardStats } from "../redux/authSlice";
 import PageHeader from "../Compenents/PageHeader";
+
+// Icons are existing public SVG assets; keys stay aligned with the backend contract.
+const statItems = [
+    {
+        key: "jobs_count",
+        label: "My Jobs",
+        icon: "/briefcaseduotone-1.svg",
+        link: "/freejobs",
+        tileClass: "bg-[#E7F0FA]",
+    },
+    {
+        key: "companies_count",
+        label: "Companies",
+        icon: "/buildingsduotone-1.svg",
+        link: "/companys",
+        tileClass: "bg-[#0275B1]",
+    },
+    {
+        key: "groups_count",
+        label: "Groups",
+        icon: "/usersduotone-1.svg",
+        link: "/teams",
+        tileClass: "bg-[#E7F0FA]",
+    },
+    {
+        key: "applications_count",
+        label: "My Applications",
+        icon: "/check.svg",
+        link: "/my-applications",
+        tileClass: "bg-[#E7F0FA]",
+        active: true,
+    },
+    {
+        key: "received_applications",
+        label: "Received Applications",
+        icon: "/bellringing.svg",
+        link: "/my-applications",
+        tileClass: "bg-[#F1F2F4]",
+    },
+    {
+        key: "saved_jobs_count",
+        label: "Saved Jobs",
+        icon: "/bookmark-border.svg",
+        link: "/saved-jobs",
+        tileClass: "bg-[#E7F0FA]",
+    },
+];
 
 const Dashboard = () => {
     const dispatch = useDispatch();
     const stats = useSelector((state) => state.auth.dashboardStats);
     const loading = useSelector((state) => state.auth.loading);
+    const error = useSelector((state) => state.auth.error);
     const user = useSelector((state) => state.auth.user);
 
     useEffect(() => {
         dispatch(getDashboardStats());
     }, [dispatch]);
 
-    const statItems = [
-        {
-            key: "jobs_count",
-            label: "My Jobs",
-            icon: "💼",
-            link: "/freejobs",
-            color: "#0a65cc",
-        },
-        {
-            key: "companies_count",
-            label: "Companies",
-            icon: "🏢",
-            link: "/companys",
-            color: "#27c200",
-        },
-        {
-            key: "groups_count",
-            label: "Groups",
-            icon: "👥",
-            link: "/teams",
-            color: "#0275b1",
-        },
-        {
-            key: "applications_count",
-            label: "My Applications",
-            icon: "📝",
-            link: "/my-applications",
-            color: "#f79b2d",
-        },
-        {
-            key: "received_applications",
-            label: "Received Applications",
-            icon: "📥",
-            link: "/my-applications",
-            color: "#e74c3c",
-        },
-        {
-            key: "saved_jobs_count",
-            label: "Saved Jobs",
-            icon: "🔖",
-            link: "/saved-jobs",
-            color: "#8e44ad",
-        },
-    ];
-
     return (
-        <div
-            style={{
-                width: "100%",
-                backgroundColor: "#f6fbfc",
-                minHeight: "100vh",
-                overflow: "hidden",
-                textAlign: "left",
-                fontSize: "18px",
-                color: "#5e6670",
-                fontFamily: "Inter, sans-serif",
-            }}
-        >
+        <div className="min-h-screen w-full bg-[#F1F2F4] text-left text-[#18191C]">
             <PageHeader title="Dashboard" />
 
-            <div style={{ margin: "48px 12%", minHeight: "400px" }}>
-                {/* ترحيب بالمستخدم */}
-                <div
-                    style={{
-                        background: "#fff",
-                        borderRadius: "12px",
-                        padding: "24px 32px",
-                        marginBottom: "32px",
-                        boxShadow: "1px 3px 12px rgba(0, 0, 0, 0.1)",
-                        display: "flex",
-                        flexDirection: "row",
-                        alignItems: "center",
-                        gap: "16px",
-                    }}
+            <div className="mx-auto max-w-[1440px] px-5 py-10 md:px-8">
+                <section
+                    aria-label="Welcome"
+                    className="mb-8 flex flex-row items-center gap-4 rounded-[8px] border border-[#E4E5E8] bg-white p-6 md:p-8"
                 >
                     {user?.profile_image ? (
                         <img
                             src={user.profile_image}
-                            alt={user.name}
-                            style={{ width: "64px", height: "64px", borderRadius: "50%", objectFit: "cover" }}
+                            alt={user.name || "User"}
+                            className="h-16 w-16 rounded-full object-cover"
                         />
                     ) : (
-                        <div
-                            style={{
-                                width: "64px",
-                                height: "64px",
-                                borderRadius: "50%",
-                                background: "rgba(3, 125, 194, 0.1)",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                fontSize: "28px",
-                                fontWeight: "600",
-                                color: "#0a65cc",
-                            }}
-                        >
+                        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#E7F0FA] text-[28px] font-semibold text-[#0A65CC]">
                             {user?.name?.[0]?.toUpperCase() || "U"}
                         </div>
                     )}
                     <div>
-                        <div style={{ fontSize: "24px", fontWeight: "600", color: "#18191c" }}>
+                        <div className="text-2xl font-semibold text-[#18191C]">
                             Welcome back, {user?.name || "User"}!
                         </div>
-                        <div style={{ fontSize: "14px", color: "#767f8c" }}>
-                            Here's an overview of your activity.
+                        <div className="text-sm text-[#767F8C]">
+                            Here&#39;s an overview of your activity.
                         </div>
                     </div>
-                </div>
+                </section>
 
-                {/* شبكة الإحصائيات */}
-                {loading ? (
-                    <div className="flex items-center justify-center py-20">
-                        <div className="text-xl text-[#0a65cc]">Loading...</div>
-                    </div>
-                ) : (
+                {error && (
                     <div
-                        style={{
-                            display: "grid",
-                            gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
-                            gap: "24px",
-                        }}
+                        role="alert"
+                        className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-[8px] border border-[#E4E5E8] bg-white p-5 text-sm text-[#18191C]"
                     >
-                        {statItems.map((item) => {
-                            const value = stats ? stats[item.key] : 0;
-                            return (
-                                <Link
-                                    key={item.key}
-                                    to={item.link}
-                                    style={{ textDecoration: "none", color: "inherit" }}
-                                >
-                                    <div
-                                        style={{
-                                            background: "#fff",
-                                            borderRadius: "12px",
-                                            padding: "24px",
-                                            boxShadow: "1px 3px 12px rgba(0, 0, 0, 0.1)",
-                                            display: "flex",
-                                            flexDirection: "row",
-                                            alignItems: "center",
-                                            gap: "20px",
-                                            cursor: "pointer",
-                                            transition: "all 0.3s",
-                                            border: "1px solid #e4e5e8",
-                                        }}
-                                        onMouseEnter={(e) => {
-                                            e.currentTarget.style.boxShadow = "1px 5px 18px rgba(0, 0, 0, 0.2)";
-                                            e.currentTarget.style.transform = "translateY(-2px)";
-                                        }}
-                                        onMouseLeave={(e) => {
-                                            e.currentTarget.style.boxShadow = "1px 3px 12px rgba(0, 0, 0, 0.1)";
-                                            e.currentTarget.style.transform = "translateY(0)";
-                                        }}
-                                    >
-                                        <div
-                                            style={{
-                                                width: "56px",
-                                                height: "56px",
-                                                borderRadius: "12px",
-                                                background: `${item.color}1A`,
-                                                display: "flex",
-                                                alignItems: "center",
-                                                justifyContent: "center",
-                                                fontSize: "28px",
-                                            }}
-                                        >
-                                            {item.icon}
-                                        </div>
-                                        <div>
-                                            <div style={{ fontSize: "32px", fontWeight: "700", color: "#18191c", lineHeight: "1.1" }}>
-                                                {value ?? 0}
-                                            </div>
-                                            <div style={{ fontSize: "14px", color: "#767f8c" }}>
-                                                {item.label}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </Link>
-                            );
-                        })}
+                        <span>{error}</span>
+                        <button
+                            type="button"
+                            onClick={() => dispatch(getDashboardStats())}
+                            className="rounded-[4px] bg-[#0A65CC] px-4 py-2 font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0275B1]"
+                        >
+                            Retry
+                        </button>
                     </div>
                 )}
 
-                {/* أزرار إجراءات سريعة */}
-                <div style={{ marginTop: "40px", display: "flex", flexDirection: "row", gap: "16px", flexWrap: "wrap" }}>
+                {loading ? (
+                    <div role="status" className="flex items-center justify-center py-20 text-xl text-[#0A65CC]">
+                        Loading...
+                    </div>
+                ) : (
+                    <section aria-label="Dashboard statistics" className="min-h-[400px]">
+                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-[repeat(3,368px)]">
+                            {statItems.map((item) => (
+                                <Link
+                                    key={item.key}
+                                    to={item.link}
+                                    aria-label={`${item.label}: ${stats?.[item.key] ?? 0}`}
+                                    className={`block rounded-[8px] border bg-white transition-shadow duration-300 hover:shadow-[1px_5px_18px_rgba(24,25,28,0.12)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A65CC] ${
+                                        item.active ? "border-[#F79B2D]" : "border-[#E4E5E8]"
+                                    }`}
+                                >
+                                    <div className="flex h-[180px] w-full flex-col justify-between p-5 xl:w-[368px]">
+                                        <span
+                                            className={`flex h-14 w-14 items-center justify-center rounded-[8px] ${item.tileClass}`}
+                                        >
+                                            <img src={item.icon} alt="" aria-hidden="true" className="h-10 w-10" />
+                                        </span>
+                                        <div>
+                                            <div className="text-[32px] font-bold leading-[1.1] text-[#18191C]">
+                                                {stats?.[item.key] ?? 0}
+                                            </div>
+                                            <div className="mt-1 text-sm text-[#767F8C]">{item.label}</div>
+                                        </div>
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                <div className="mt-10 flex flex-row flex-wrap gap-4">
                     <Link
                         to="/post-job"
-                        style={{
-                            padding: "12px 32px",
-                            background: "#0a65cc",
-                            color: "#fff",
-                            borderRadius: "4px",
-                            textDecoration: "none",
-                            fontSize: "16px",
-                            fontWeight: "600",
-                        }}
+                        className="rounded-[4px] bg-[#0A65CC] px-8 py-3 text-base font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0275B1]"
                     >
                         + Post a Job
                     </Link>
                     <Link
                         to="/profile"
-                        style={{
-                            padding: "12px 32px",
-                            background: "#fff",
-                            color: "#0a65cc",
-                            borderRadius: "4px",
-                            textDecoration: "none",
-                            fontSize: "16px",
-                            fontWeight: "600",
-                            border: "1px solid #cee0f5",
-                        }}
+                        className="rounded-[4px] border border-[#CEE0F5] bg-white px-8 py-3 text-base font-semibold text-[#0A65CC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0275B1]"
                     >
                         Edit Profile
                     </Link>

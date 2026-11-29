@@ -5,6 +5,7 @@ use App\Http\Controllers\FreeJobController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\GroupMemberController;
 use App\Http\Controllers\JobApplicationController;
+use App\Http\Controllers\JobCategoryController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RatingController;
@@ -112,8 +113,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/free-jobs/{id}/feature', [FreeJobController::class, 'feature']);
 
     // ======== البلاغات ========
-    Route::apiResource('reports', ReportController::class)->except(['edit', 'create']);
-    Route::put('/reports/{report}/resolve', [ReportController::class, 'resolve']);
+    Route::get('/reports/mine', [ReportController::class, 'mine']);
+    Route::post('/reports', [ReportController::class, 'store']);
+    Route::get('/reports/{report}', [ReportController::class, 'show']);
 });
 
 // ======== مسارات المشرف (admin) ========
@@ -133,6 +135,17 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::get('/jobs', [AdminController::class, 'indexJobs']);
     Route::put('/jobs/{freeJob}/approve', [AdminController::class, 'approveJob']);
     Route::delete('/jobs/{freeJob}', [AdminController::class, 'destroyJob']);
+
+    // إدارة البلاغات
+    Route::get('/reports', [ReportController::class, 'index']);
+    Route::get('/reports/{report}', [ReportController::class, 'show']);
+    Route::put('/reports/{report}/resolve', [ReportController::class, 'resolve']);
+    Route::delete('/reports/{report}', [ReportController::class, 'destroy']);
+
+    // إدارة فئات الوظائف
+    Route::post('/job-categories', [JobCategoryController::class, 'store']);
+    Route::put('/job-categories/{jobCategory}', [JobCategoryController::class, 'update']);
+    Route::delete('/job-categories/{jobCategory}', [JobCategoryController::class, 'destroy']);
 });
 
 // تصفح عام (قراءة فقط) دون تسجيل دخول
@@ -141,6 +154,8 @@ Route::get('users/{user}', [UserController::class, 'show']);
 Route::get('free-jobs', [FreeJobController::class, 'index']);
 Route::get('free-jobs/{freeJob}', [FreeJobController::class, 'show']);
 Route::get('free-jobs/related/{freeJob}', [FreeJobController::class, 'related']);
+Route::get('job-categories', [JobCategoryController::class, 'index']);
+Route::get('job-categories/{jobCategory}', [JobCategoryController::class, 'show']);
 
 // عمليات الحساب الشخصي (الكتابة تتطلب تسجيل الدخول)
 Route::middleware('auth:sanctum')->group(function () {

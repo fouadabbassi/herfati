@@ -1,4 +1,5 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import EmployeurList from "../Pages/EmployeurList";
 import FreeJobList from "../Pages/FreeJobList";
 import CompanyList from "../Pages/CompanyList";
@@ -6,6 +7,7 @@ import CompanyCreate from "../Pages/CompanyCreate";
 import TeamList from "../Pages/TeamList";
 import Chat from "../Pages/Chat";
 import Dashboard from "../Pages/Dashboard";
+import AdminDashboard from "../Pages/AdminDashboard";
 import FreeJobShow from "../Pages/FreeJobShow";
 import JobsSearch from "../Pages/JobsSearch";
 import CompanyShow from "../Pages/CompanyShow";
@@ -24,6 +26,12 @@ import DashboardLayout from "../layouts/dashboardLayout";
 import LoginRegesterLayout from "../layouts/loginRegesterLayout";
 import LandingPage from "../Pages/LandingPage";
 import AuthPage from "../Compenents/AuthPage";
+
+// Admin-only guard: non-admins are sent back to the normal dashboard.
+function RequireAdmin({ children }) {
+    const isAdmin = useSelector((state) => state.auth.user?.role === "admin");
+    return isAdmin ? children : <Navigate to="/dashboard" replace />;
+}
 
 export const router = createBrowserRouter([
     {
@@ -125,6 +133,14 @@ export const router = createBrowserRouter([
             {
                 path: "/dashboard",
                 element: <Dashboard />,
+            },
+            {
+                path: "/admin",
+                element: (
+                    <RequireAdmin>
+                        <AdminDashboard />
+                    </RequireAdmin>
+                ),
             },
         ],
     },
